@@ -13,11 +13,13 @@ import software.amazon.awssdk.services.apigateway.model.NotFoundException;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** GetGatewayResponses honours {@code limit} and {@code position}. */
 @QuarkusTest
@@ -62,6 +64,7 @@ class ApiGatewayGatewayResponsePagingIntegrationTest {
                         .statusCode("429"));
 
                 GatewayResponse throttled = null;
+                Set<String> positions = new HashSet<>();
                 String position = null;
                 do {
                     String current = position;
@@ -73,6 +76,9 @@ class ApiGatewayGatewayResponsePagingIntegrationTest {
                         }
                     }
                     position = page.position();
+                    if (position != null) {
+                        assertTrue(positions.add(position), "position repeated: " + position);
+                    }
                 } while (position != null);
 
                 assertNotNull(throttled);
